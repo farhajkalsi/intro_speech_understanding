@@ -12,7 +12,10 @@ def next_birthday(date, birthdays):
     birthday - the next day, after given date, on which somebody has a birthday
     list_of_names - list of all people with birthdays on that date
     '''
-    birthday = (1,1)
-    list_of_names = []
-    return birthday, list_of_names
-    
+    if not birthdays:
+        raise ValueError("birthdays must contain at least one date")
+
+    # Month/day tuples sort in calendar order. Wrap to next year if needed.
+    upcoming = (day for day in birthdays if day > date)
+    birthday = min(upcoming, default=min(birthdays))
+    return birthday, birthdays[birthday]

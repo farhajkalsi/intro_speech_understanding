@@ -16,7 +16,9 @@ def major_chord(f, Fs):
     (2) A major third, i.e., four semitones above f
     (3) A major fifth, i.e., seven semitones above f
     '''
-    raise RuntimeError("You need to write this part")
+    t = np.arange(int(Fs / 2)) / Fs
+    ratios = 2 ** (np.array([0, 4, 7]) / 12)
+    return np.cos(2 * np.pi * f * ratios[:, None] * t).sum(axis=0)
 
 def dft_matrix(N):
     '''
@@ -29,7 +31,9 @@ def dft_matrix(N):
     W (NxN array): a matrix of dtype='complex' whose (k,n)^th element is:
            W[k,n] = cos(2*np.pi*k*n/N) - j*sin(2*np.pi*k*n/N)
     '''
-    raise RuntimeError("You need to write this part")
+    indices = np.arange(N)
+    phase = 2 * np.pi * indices[:, None] * indices / N
+    return np.cos(phase) - 1j * np.sin(phase)
 
 def spectral_analysis(x, Fs):
     '''
@@ -43,4 +47,16 @@ def spectral_analysis(x, Fs):
     f1, f2, f3: The three loudest frequencies (in Hertz)
       These should be sorted so f1 < f2 < f3.
     '''
-    raise RuntimeError("You need to write this part")
+    x = np.asarray(x)
+    if x.ndim != 1 or len(x) < 4:
+        raise ValueError("Expected a 1-D waveform with at least four samples")
+
+    # For real audio, negative-frequency bins mirror the positive ones.
+    magnitudes = np.abs(np.fft.rfft(x))
+    frequencies = np.fft.rfftfreq(len(x), d=1 / Fs)
+    loudest = []
+    for _ in range(3):
+        index = np.argmax(magnitudes)
+        loudest.append(float(frequencies[index]))
+        magnitudes[index] = -np.inf
+    return tuple(sorted(loudest))
